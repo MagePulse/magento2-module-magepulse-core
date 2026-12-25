@@ -1,0 +1,14 @@
+# Development files: kept out of the Composer dist archive.
+/.github export-ignore
+/.claude export-ignore
+/.idea export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
+/docs export-ignore
+/Test export-ignore
+/TODO.md export-ignore
+/NOTES.md export-ignore
+/CLAUDE.md export-ignore
+/phpcsreport.txt export-ignore
+/scripts export-ignore
+/bin export-ignore
