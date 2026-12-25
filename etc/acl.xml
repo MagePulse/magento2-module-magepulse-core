@@ -24,6 +24,13 @@
                     <resource id="MagePulse_Core::developer" title="Configuration" sortOrder="10"/>
                     <resource id="MagePulse_Core::modules" title="Modules" sortOrder="20"/>
                 </resource>
+                <resource id="Magento_Backend::stores">
+                    <resource id="Magento_Backend::stores_settings">
+                        <resource id="Magento_Config::config">
+                            <resource id="MagePulse_Core::menu_config" title="MagePulse Core"/>
+                        </resource>
+                    </resource>
+                </resource>
             </resource>
         </resources>
     </acl>
