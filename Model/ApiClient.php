@@ -81,7 +81,7 @@ class ApiClient
             return [];
         }
 
-        $cacheKey = 'magepulse_api_modules_' . md5($accountKey);
+        $cacheKey = 'magepulse_api_modules_' . hash('sha256', $accountKey);
         $cached = $this->cache->load($cacheKey);
 
         if ($cached !== false) {
