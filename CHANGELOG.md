@@ -1,3 +1,14 @@
+## [1.2.1](https://github.com/MagePulse/magento2-module-magepulse-core/compare/v1.2.0...v1.2.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* define the ACL resource used by the Core config section ([24c4e5f](https://github.com/MagePulse/magento2-module-magepulse-core/commit/24c4e5fb24369766f83f19f354a52c6253e12abe))
+* keep development files out of the Composer dist ([0035fb0](https://github.com/MagePulse/magento2-module-magepulse-core/commit/0035fb0eef784f8d51b5572e49cc3acc54225a27))
+* mask the account key and store it encrypted ([6f5cd56](https://github.com/MagePulse/magento2-module-magepulse-core/commit/6f5cd569b88c76ad577ff5d3e937eafc5ce4579d))
+
+
+
 # [1.2.0](https://github.com/MagePulse/magento2-module-magepulse-core/compare/v1.1.1...v1.2.0) (2026-04-11)
 
 
