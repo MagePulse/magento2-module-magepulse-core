@@ -32,9 +32,10 @@
             </group>
             <group id="account" translate="label" sortOrder="0" showInDefault="1">
                 <label>Account</label>
-                <field id="key" type="text" translate="label comment"
+                <field id="key" type="obscure" translate="label comment"
                        sortOrder="10" showInDefault="1">
                     <label>Account Key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
                     <comment><![CDATA[Obtain from magepulse.com/account. Required to show available and licensed modules.]]></comment>
                 </field>
             </group>

@@ -20,6 +20,10 @@ declare(strict_types=1);
 
 namespace MagePulse\Core\Model;
 
+use Magento\Framework\App\Config\ScopeConfigInterface;
+use Magento\Framework\Encryption\EncryptorInterface;
+use Magento\Framework\Module\ModuleListInterface;
+
 class ConfigProvider extends ConfigProviderAbstract
 {
     protected string $pathPrefix = 'magepulse_core/';
@@ -27,9 +31,24 @@ class ConfigProvider extends ConfigProviderAbstract
 
     public const ACCOUNT_KEY = 'account/key';
 
+    private EncryptorInterface $encryptor;
+
+    public function __construct(
+        ScopeConfigInterface $scopeConfig,
+        ModuleListInterface $moduleList,
+        EncryptorInterface $encryptor
+    ) {
+        parent::__construct($scopeConfig, $moduleList);
+        $this->encryptor = $encryptor;
+    }
+
     public function getAccountKey(): ?string
     {
         $key = $this->getValue(self::ACCOUNT_KEY);
+        // Keys saved before encryption (or set through env/config files) are plain text.
+        if (preg_match('/^\d+:\d+:/', $key)) {
+            $key = $this->encryptor->decrypt($key);
+        }
         return $key !== '' ? $key : null;
     }
 }
