@@ -1,79 +1,59 @@
+---
+# Lean check: the module against magento/framework, with no Magento install.
 name: m2-test
 
-on: [push]
+on:
+  push:
+    branches: [main, development]
+    paths-ignore: ['**.md', 'docs/**', '.claude/**']
+  pull_request:
+    paths-ignore: ['**.md', 'docs/**', '.claude/**']
 
-env:
-  MODULE: MagePulse_Core
+permissions:
+  contents: read
+
+concurrency:
+  group: m2-test-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  magento2-build:
+  test:
+    name: Lint, unit tests, coding standard, PHPStan
     runs-on: ubuntu-latest
-    container: ubuntu
-    name: 'Magento 2 Build and Test'
-    services:
-      mysql:
-        image: docker://mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: magento
-          MYSQL_DATABASE: magento
-        ports:
-          - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
-      elasticsearch:
-        image: docker://elasticsearch:7.1.0
-        ports:
-          - 9200:9200
-        options: -e="discovery.type=single-node" --health-cmd="curl http://localhost:9200/_cluster/health" --health-interval=10s --health-timeout=5s --health-retries=10
+    timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v3
-        with:
-          path: ${{ env.MODULE }}
+      - uses: actions/checkout@v4
 
-      - name: 'Install fresh Magento instance'
-        uses: MAD-I-T/magento-actions@v3.22
-        env:
-          COMPOSER_AUTH: ${{secrets.COMPOSER_AUTH}}
+      # magento/framework cannot be installed on PHP 7.4 (security advisories), so 7.4 is lint only.
+      - uses: shivammathur/setup-php@v2
         with:
-          process: 'install-magento'
-          magento_version: '2.4.6-p1'
-          no_push: 1 ## add this arg to not push to the repo ideal for quick test on specific version
+          php-version: '7.4'
+          coverage: none
 
-      - name: 'Launch Magento 2 Unit Test'
-        if: always()
-        uses: MAD-I-T/magento-actions@v3.22
-        env:
-          COMPOSER_AUTH: ${{secrets.COMPOSER_AUTH}}
-        with:
-          process: 'unit-test'
-          unit_test_config: 'dev/tests/unit/phpunit.xml.dist'
-          unit_test_subset_path: "../${{ env.MODULE }}/"
+      - name: Lint on PHP 7.4
+        run: find . \( -name '*.php' -o -name '*.phtml' \) -print0 | xargs -0 -n1 php -l
 
-      - name: 'phpstan'
-        if: always()
-        uses: MAD-I-T/magento-actions@v3.22
-        env:
-          COMPOSER_AUTH: ${{secrets.COMPOSER_AUTH}}
+      - uses: shivammathur/setup-php@v2
         with:
-          process: 'phpstan'
-          exec_path: "../${{ env.MODULE }}/"
+          php-version: '8.3'
+          extensions: bcmath, ftp, gd, intl, pdo_mysql, soap, sockets, sodium, xsl, zip
+          coverage: none
 
-      - name: 'Mess Detector'
-        if: always()
-        uses: MAD-I-T/magento-actions@v3.22
-        env:
-          COMPOSER_AUTH: ${{secrets.COMPOSER_AUTH}}
-        with:
-          process: 'mess-detector'
-          md_src_path: "../${{ env.MODULE }}/"
+      - name: Install dependencies
+        id: install
+        run: composer update -d .github/ci --no-progress --no-interaction
 
-      - name: 'Magento coding standard checking'
-        if: always()
-        uses: MAD-I-T/magento-actions@v3.22
-        env:
-          COMPOSER_AUTH: ${{secrets.COMPOSER_AUTH}}
-        with:
-          process: 'phpcs-test'
-          extension: ${{ env.MODULE }}
-          severity: 10
-          standard: 'Magento2'
+      - name: Unit tests
+        working-directory: .github/ci
+        run: vendor/bin/phpunit -c phpunit.xml
+
+      - name: Coding standard
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: .github/ci
+        run: vendor/bin/phpcs --standard=Magento2 --severity=10 --extensions=php,phtml --ignore='*/.github/*' ../..
+
+      - name: PHPStan
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        working-directory: .github/ci
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G -c phpstan.neon
