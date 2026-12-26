@@ -1,0 +1,22 @@
+{
+  "repositories": [{"type": "composer", "url": "https://mirror.mage-os.org/"}],
+  "require": {
+    "magento/framework": "*",
+    "magento/module-backend": "*",
+    "magento/module-config": "*",
+    "magento/module-store": "*",
+    "magento/magento-coding-standard": "*",
+    "bitexpert/phpstan-magento": "*",
+    "phpstan/phpstan": "^2.0",
+    "phpunit/phpunit": "^9.6"
+  },
+  "autoload": {"psr-4": {"MagePulse\\Core\\": "../../"}},
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "magento/composer-dependency-version-audit-plugin": false,
+      "magento/inventory-composer-installer": false,
+      "magento/magento-composer-installer": false
+    }
+  }
+}

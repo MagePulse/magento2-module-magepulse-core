@@ -15,23 +15,19 @@ This is `MagePulse_Core` — a Magento 2 module that acts as the shared framewor
 
 ## Commands
 
-### Testing & Quality (via CI — run locally using equivalent tools)
+### Testing & Quality
+
+CI (`.github/workflows/main.yml`) does not install Magento. It lints on PHP 7.4, then on PHP 8.3 installs the small Composer project in `.github/ci/` (`magento/framework` from mirror.mage-os.org) and runs unit tests, PHPCS (Magento2, severity 10) and PHPStan (level 1). It does not cover `setup:install`, DI compile or PHPMD.
+
+To run the same checks locally (PHP 8.3):
 
 ```bash
-# Unit tests
-vendor/bin/phpunit
-
-# Static analysis
-vendor/bin/phpstan analyse
-
-# Mess Detector
-vendor/bin/phpmd . xml phpmd.xml
-
-# Coding Standards (Magento2 standard, severity 10)
-vendor/bin/phpcs --standard=Magento2 --severity=10
+composer update -d .github/ci
+cd .github/ci
+vendor/bin/phpunit -c phpunit.xml
+vendor/bin/phpcs --standard=Magento2 --severity=10 --extensions=php,phtml --ignore='*/.github/*' ../..
+vendor/bin/phpstan analyse --memory-limit=1G -c phpstan.neon
 ```
-
-The CI pipeline (`.github/workflows/main.yml`) installs a fresh Magento 2.4.6-p1 instance to run all checks. There is no local Docker setup — tests require a Magento environment.
 
 ### Releases
 
