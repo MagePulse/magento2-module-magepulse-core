@@ -13,6 +13,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: conventional Changelog Action
         id: changelog
         uses: TriPSs/conventional-changelog-action@v6
@@ -22,6 +24,7 @@ jobs:
           tag-prefix: 'v'
           create-summary: 'true'
           pre-commit: 'scripts/update-module-xml.cjs'
+          release-count: 0
 
       - name: create release
         uses: actions/create-release@v1
